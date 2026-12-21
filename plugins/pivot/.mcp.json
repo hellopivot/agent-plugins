@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pivot": {
+      "type": "http",
+      "url": "https://api.pivot.app/mcp"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "pivot",
+  "owner": {
+    "name": "Pivot",
+    "email": "support@pivot.app",
+    "url": "https://pivot.app"
+  },
+  "metadata": {
+    "description": "Official Pivot plugins for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "pivot",
+      "source": "./plugins/pivot",
+      "description": "Work in Pivot from Claude Code: messages, spaces, rooms, blocks, goals, members and your inbox.",
+      "category": "productivity",
+      "homepage": "https://pivot.app/docs/integrations/ai-agents-mcp"
+    }
+  ]
+}
