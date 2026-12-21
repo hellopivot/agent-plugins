@@ -1,6 +1,6 @@
 ---
 name: pivot
-description: Use the Pivot MCP tools (mcp__pivot__*) correctly. Use whenever the user mentions Pivot or asks to read, search, send, react to or edit Pivot messages; look at or change Pivot spaces, rooms, blocks, goals, assignments, labels, roles or members; or check, triage or clear their Pivot inbox or notifications.
+description: Use the Pivot MCP tools correctly. Use whenever the user mentions Pivot or asks to read, search, send, react to or edit Pivot messages; look at or change Pivot spaces, rooms, blocks, goals, assignments, labels, roles or members; or check, triage or clear their Pivot inbox or notifications.
 ---
 
 # Working in Pivot
@@ -13,10 +13,11 @@ authorized: themself, or an organization's integration user.
 
 ## Before the first call
 
-- If no `mcp__pivot__*` tool is available, or calls fail with an `auth` error,
-  tell the user to run `/mcp`, select **pivot** and choose **Authenticate**. A
-  browser opens on Pivot's **Authorize access** screen; they pick **Personal**
-  or an organization, then **Authorize**.
+- If no Pivot tools are available, or calls fail with an `auth` error whose
+  `status` is 401, the user needs to sign in. In Claude Code: run `/mcp`,
+  select **pivot** and choose **Authenticate**. In Codex: run
+  `codex mcp login pivot`. A browser opens on Pivot's **Authorize access**
+  screen; they pick **Personal** or an organization, then **Authorize**.
 - Most tools need an `organizationId`, and many a `spaceId`. Start with
   `get_my_profile` and `get_my_organizations`, then
   `get_spaces_by_organization_id_v2` to find the space. Don't guess IDs.
@@ -26,14 +27,25 @@ authorized: themself, or an organization's integration user.
 
 ## Reading
 
-- List tools take `limit` (default 50, maximum 500). Keep fetching with
-  `nextCursor` while `hasMore` is true when the user wants everything; otherwise
-  fetch only what the question needs.
+- Fetch only what the question needs. When the user wants everything, page
+  until the tool says there is no more, as below.
+- Most list tools take `limit` (default 50, maximum 500) and return
+  `nextCursor` and `hasMore`. While `hasMore` is true, call again with
+  `nextCursor` as `cursor`. `list_block_children` takes `pageSize` and returns
+  only `nextCursor`; stop when it is empty.
 - A read over 4 MiB fails with a `validation` error that names the paging
   argument to use. For `get_block_by_id` with `includeDescendants`, page the
   children with `list_block_children` instead.
-- Room history: `get_room_messages`. A thread: `get_thread_messages` with the
-  thread root's ID.
+- A thread: `get_thread_messages` with the thread root's ID as `parentId`.
+  While `hasMore` is true, call again with `nextCursorSentAt` and
+  `nextCursorMessageId` as `cursorSentAt` and `cursorMessageId`.
+- Room history: `get_room_messages` returns newest first and has no `hasMore`.
+  While `shardHasMore` is true, call again with `nextCursorSentAt` and
+  `nextCursorMessageId` as `cursorSentAt` and `cursorMessageId`. When it is
+  false, older messages may still exist: if `nextPartitionCursor` is set and is
+  not earlier than the room's `createdAt` (from `get_room_by_id`), call again
+  with only `cursorSentAt` set to `nextPartitionCursor`. Otherwise you have the
+  whole history.
 - Inbox: `get_my_notifications`, filtered by `types` and `query`. For example,
   review requests are `{"types": ["NOTIFICATION_TYPE_MENTIONED_MESSAGE"], "query": "review"}`.
 
@@ -63,12 +75,12 @@ unless they already asked for that exact action.
 
 ## Errors
 
-Failed calls carry `error.code`:
+Failed calls carry `error.code` and the REST `error.status`:
 
-| Code           | Meaning and what to do                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------- |
-| `auth`         | Not signed in, token revoked, or not allowed. Ask the user to re-authenticate in `/mcp`.    |
-| `not_found`    | Wrong ID, or the identity can't see it. Organization identities need access to the space.   |
-| `validation`   | Fix the arguments the message names, such as a missing `sentAt` or a too-large page.        |
-| `rate_limited` | Back off, then retry.                                                                       |
-| `internal`     | Server error. After a write, read the item back before retrying: the write may have landed. |
+| Code           | Meaning and what to do                                                                                                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth`         | `status` 401: not signed in or token revoked; ask the user to sign in again, as above. `status` 403: signed in but not allowed; say which identity lacks access, since signing in again won't help. |
+| `not_found`    | Wrong ID, or the identity can't see it. Organization identities need access to the space.                                                                                                           |
+| `validation`   | Fix the arguments the message names, such as a missing `sentAt` or a too-large page.                                                                                                                |
+| `rate_limited` | Back off, then retry.                                                                                                                                                                               |
+| `internal`     | Server error. After a write, read the item back before retrying: the write may have landed.                                                                                                         |

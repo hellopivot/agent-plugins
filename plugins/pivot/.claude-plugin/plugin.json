@@ -1,7 +1,7 @@
 {
   "name": "pivot",
   "displayName": "Pivot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Work in Pivot from Claude Code: read and send messages, manage spaces, rooms, blocks, goals and members, and triage your Pivot inbox. Connects to the Pivot MCP server and signs in with your Pivot account.",
   "author": {
     "name": "Pivot",
@@ -11,7 +11,7 @@
   "homepage": "https://pivot.app/docs/integrations/ai-agents-mcp",
   "license": "MIT",
   "keywords": ["pivot", "collaboration", "messaging", "spaces", "goals", "mcp"],
-  "icon": "./icon.png",
+  "icon": "./assets/logo.png",
   "documentationUrl": "https://pivot.app/docs/integrations/ai-agents-mcp",
   "supportUrl": "https://pivot.app/contact",
   "privacyPolicyUrl": "https://pivot.app/legal/privacy-policy",

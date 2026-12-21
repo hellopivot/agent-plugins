@@ -2,7 +2,8 @@
   "mcpServers": {
     "pivot": {
       "type": "http",
-      "url": "https://api.pivot.app/mcp"
+      "url": "https://api.pivot.app/mcp",
+      "oauth_resource": "https://api.pivot.app/mcp"
     }
   }
 }

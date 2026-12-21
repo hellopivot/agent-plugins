@@ -1,0 +1,35 @@
+{
+  "name": "pivot",
+  "version": "1.1.0",
+  "description": "Work in Pivot from Codex: read and send messages, manage spaces, rooms, blocks, goals and members, and triage your Pivot inbox.",
+  "author": {
+    "name": "Pivot",
+    "email": "support@pivot.app",
+    "url": "https://pivot.app"
+  },
+  "homepage": "https://pivot.app/docs/integrations/ai-agents-mcp",
+  "repository": "https://github.com/hellopivot/agent-plugins",
+  "license": "MIT",
+  "keywords": ["pivot", "collaboration", "messaging", "spaces", "goals", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Pivot",
+    "shortDescription": "Read and send messages, and manage spaces, blocks and goals in Pivot.",
+    "longDescription": "Work in Pivot from Codex. Catch up on a room, reply in a thread, find or update a goal or block, check who is in a space, and triage your Pivot inbox, through Pivot's official MCP server, as you or as an organization you administer.",
+    "developerName": "Pivot",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://pivot.app",
+    "privacyPolicyURL": "https://pivot.app/legal/privacy-policy",
+    "termsOfServiceURL": "https://pivot.app/legal/terms-of-service",
+    "brandColor": "#7B6CFF",
+    "defaultPrompt": [
+      "Catch me up on what I missed in my Pivot rooms today",
+      "Check my Pivot inbox for review requests"
+    ],
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
+    "screenshots": []
+  }
+}
